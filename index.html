@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<title>Wesley Brown · Podcatcher</title>
+<meta name="description" content="Wesley Brown, founder and CEO of Podcatcher. Save my contact, call, text, or find me everywhere.">
+<meta property="og:title" content="Wesley Brown · Podcatcher">
+<meta property="og:description" content="Founder & CEO of Podcatcher. Save my contact in one tap.">
+<meta property="og:image" content="https://links.podcatcher.fm/a/og.png">
+<meta property="og:url" content="https://links.podcatcher.fm/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/a/wes-headshot.jpg">
+<link rel="apple-touch-icon" href="/a/wes-headshot.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050507; --fg:#F5F5F7; --muted:#9A99A2; --faint:#64636B; --glass:rgba(255,255,255,.055); --line:rgba(255,255,255,.09);
+  --blue:#2F5BFF; --pink:#FB3C9B; --orange:#FF5531; --yellow:#EEBA2D; --green:#5AD232;
+  --rainbow:linear-gradient(90deg,var(--blue),var(--pink) 28%,var(--orange) 52%,var(--yellow) 76%,var(--green));
+  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);overflow-x:clip}
+body{font-family:Geist,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-size:16px;line-height:1.4;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;min-height:100svh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:14px}
+img,video{display:block}
+
+/* ambient light: the headshot's own magenta and blue, drifting behind everything */
+.aura{position:fixed;inset:-20vmax;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55}
+.aura i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.aura i:nth-child(1){width:60vmax;height:60vmax;left:5%;top:-8%;background:radial-gradient(circle,#ff2d7a 0,transparent 62%);animation:drift1 22s ease-in-out infinite alternate}
+.aura i:nth-child(2){width:58vmax;height:58vmax;right:0;top:6%;background:radial-gradient(circle,#3a35ff 0,transparent 62%);animation:drift2 26s ease-in-out infinite alternate}
+.aura i:nth-child(3){width:40vmax;height:40vmax;left:30%;top:55%;background:radial-gradient(circle,#ff5531 0,transparent 65%);opacity:.35;animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.08)}}
+@keyframes drift2{to{transform:translate(-7vmax,5vmax) scale(.94)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(5,5,7,.55) 45%,var(--bg) 80%)}
+
+.page{position:relative;z-index:2;width:100%;max-width:440px;margin:0 auto;
+  padding:calc(22px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right));
+  display:grid;gap:14px}
+
+/* ---------- the card ---------- */
+.stage{perspective:1100px;margin:6px 4px 10px;touch-action:pan-y}
+.float{animation:sway 9s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateX(2deg) rotateY(-5deg) translateY(0)}50%{transform:rotateX(-2deg) rotateY(5deg) translateY(-6px)}}
+.stage.held .float{animation-play-state:paused}
+.card{position:relative;width:100%;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .9s var(--ease);
+  transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--flip,0deg)))}
+.stage.held .card{transition:transform .08s linear}
+.card.flipped{--flip:180deg}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0c0b10;
+  box-shadow:0 40px 70px -24px rgba(0,0,0,.9),0 12px 26px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(255,255,255,.16) inset}
+/* holographic foil: a rainbow sheen that slides as the card tilts */
+.face::after{content:"";position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;
+  background:linear-gradient(115deg,transparent 38%,rgba(47,91,255,.9) 44%,rgba(251,60,155,.9) 48%,rgba(255,85,49,.9) 52%,rgba(238,186,45,.9) 56%,rgba(90,210,50,.9) 60%,transparent 66%);
+  transform:translateX(calc(var(--mx,.5) * 40% - 20%)) translateY(calc(var(--my,.5) * 20% - 10%));transition:transform .5s var(--ease)}
+.face::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
+  background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.04) 40%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.22));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.front .photo{position:absolute;right:0;top:0;bottom:0;width:62%;background:url(/a/wes-headshot.jpg) 40% 30%/cover;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 42%);mask:linear-gradient(90deg,transparent,#000 42%)}
+.front .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,11,16,.85),transparent 55%)}
+.front .logo{position:absolute;left:18px;top:17px;height:26px;width:auto}
+.front .nfc{position:absolute;right:16px;top:15px;width:24px;height:24px;color:rgba(255,255,255,.85);filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+.front .who{position:absolute;left:18px;bottom:16px;right:18px}
+.front .who b{display:block;font-family:"Geist Mono",monospace;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 0 rgba(0,0,0,.6),0 -.5px 0 rgba(255,255,255,.25)}
+.front .who span{display:block;margin-top:5px;font-family:"Geist Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.front .chip{position:absolute;left:18px;top:62px;width:36px;height:27px;border-radius:6px;
+  background:linear-gradient(135deg,#d9c48a,#8c7a45 45%,#e8d6a0 55%,#9b8650);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.4);opacity:.9}
+.front .chip::after{content:"";position:absolute;inset:6px 9px;border:1px solid rgba(0,0,0,.25);border-radius:3px}
+.back{transform:rotateY(180deg);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;padding:18px}
+.back .qr{background:#fff;border-radius:14px;padding:10px;width:clamp(104px,34vw,132px);aspect-ratio:1}
+.back .qr img{width:100%;height:100%}
+.back p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.back p b{display:block;color:var(--fg);font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.back .url{display:block;margin-top:10px;font-family:"Geist Mono",monospace;font-size:11px;color:rgba(255,255,255,.55)}
+.hint{display:flex;justify-content:center;align-items:center;gap:6px;font-size:12.5px;color:var(--faint);margin-top:-2px}
+.hint svg{width:13px;height:13px}
+
+/* ---------- name ---------- */
+.name{text-align:center;margin:8px 0 4px}
+.name h1{margin:0;font-size:34px;font-weight:600;letter-spacing:-.045em;line-height:1}
+.name p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.name p em{font-family:"Instrument Serif",serif;font-style:italic;font-size:18px;color:var(--fg);letter-spacing:0}
+
+/* ---------- actions ---------- */
+.save{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:18px;background:#F5F5F7;color:#09090b;font-weight:600;font-size:16.5px;
+  box-shadow:0 12px 28px -14px rgba(0,0,0,.8),0 0 0 .5px rgba(255,255,255,.4) inset;transition:transform .15s var(--ease)}
+.save svg{width:20px;height:20px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:74px;border-radius:18px;background:var(--glass);
+  box-shadow:0 0 0 .5px var(--line) inset;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);font-size:13px;font-weight:500;color:#e9e9ee;transition:transform .15s var(--ease),background .2s}
+.tile svg{width:22px;height:22px}
+.save:active,.tile:active,.row:active,.feature:active,.line .txt a:active,.share:active{transform:scale(.97)}
+
+/* ---------- hit my line ---------- */
+.line{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;padding:10px;border-radius:22px;background:var(--glass);box-shadow:0 0 0 .5px var(--line) inset;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.line video{width:104px;height:104px;border-radius:14px;object-fit:cover;background:#222}
+.line .txt{min-width:0}
+.line h2{margin:0;font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:27px;letter-spacing:-.01em;line-height:1}
+.line .num{display:block;margin:5px 0 9px;color:var(--muted);font-size:14.5px;font-variant-numeric:tabular-nums}
+.line .txt a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:#F5F5F7;color:#09090b;font-weight:600;font-size:13.5px;transition:transform .15s var(--ease)}
+.line .txt a svg{width:14px;height:14px}
+
+/* ---------- feature ---------- */
+.feature{position:relative;display:block;border-radius:22px;overflow:hidden;min-height:168px;padding:18px;transition:transform .15s var(--ease);
+  background:#111 url(/a/studio.jpg) 50% 55%/cover;box-shadow:0 0 0 .5px var(--line) inset}
+.feature::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,7,.25),rgba(5,5,7,.92) 78%)}
+.feature::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--rainbow)}
+.feature>*{position:relative}
+.feature .tag{display:inline-block;font-family:"Geist Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.feature h3{margin:62px 0 4px;font-size:21px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.feature p{margin:0;color:rgba(255,255,255,.72);font-size:14px;max-width:calc(100% - 54px)}
+.feature .go{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:#F5F5F7;color:#09090b;display:grid;place-items:center}
+.feature .go svg{width:16px;height:16px}
+
+/* ---------- links ---------- */
+.group h4{margin:10px 0 8px 6px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.list{border-radius:20px;overflow:hidden;background:var(--glass);box-shadow:0 0 0 .5px var(--line) inset;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.row{display:flex;align-items:center;gap:13px;padding:0 14px;min-height:58px;transition:background .2s,transform .15s var(--ease)}
+.row img{width:32px;height:32px;border-radius:50%;flex:none}
+.row img.tt{background:#fff;padding:5px}
+.row .b{flex:1;min-width:0;display:flex;align-items:center;gap:8px;align-self:stretch;border-bottom:.5px solid var(--line)}
+.row:last-child .b{border-bottom:0}
+.row .t{flex:1;font-weight:500}
+.row .h{color:var(--muted);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .c{width:8px;height:13px;color:var(--faint);flex:none}
+
+/* ---------- foot ---------- */
+.foot{display:grid;justify-items:center;gap:14px;margin-top:14px}
+.share{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:var(--glass);box-shadow:0 0 0 .5px var(--line) inset;font-size:14px;font-weight:500;transition:transform .15s var(--ease)}
+.share svg{width:16px;height:16px}
+.foot a.mark img{height:30px;width:auto;opacity:.9}
+.foot small{font-family:"Geist Mono",monospace;font-size:11px;color:var(--faint)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:9;padding:11px 16px;border-radius:14px;
+  background:rgba(30,30,36,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:14px;opacity:0;pointer-events:none;transition:all .25s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* entrance */
+.in{opacity:0;transform:translateY(14px);filter:blur(6px);animation:rise .8s var(--ease) forwards;animation-delay:calc(var(--i,0) * 70ms + 120ms)}
+.stage.in{transform:translateY(30px) scale(.96)}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+@media (hover:hover){.tile:hover,.share:hover{background:rgba(255,255,255,.09)}.row:hover{background:rgba(255,255,255,.04)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.in{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+
+<main class="page">
+  <div class="stage in" id="stage" style="--i:0">
+    <div class="float">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="Wesley Brown's card. Tap to flip it and show a QR code.">
+        <div class="face front">
+          <div class="photo"></div><div class="shade"></div>
+          <img class="logo" src="/a/logo.png" alt="Podcatcher">
+          <svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 7a7 7 0 0 1 0 10M12 4.5a11 11 0 0 1 0 15M5 9.5a3.5 3.5 0 0 1 0 5"/></svg>
+          <span class="chip" aria-hidden="true"></span>
+          <div class="who"><b>Wesley Brown</b><span>Founder &amp; CEO · Podcatcher</span></div>
+        </div>
+        <div class="face back">
+          <div class="qr"><img src="/a/qr.svg" alt="QR code for links.podcatcher.fm"></div>
+          <p><b>Scan to save me.</b>Point any camera here and my whole card lands on your phone.<span class="url">links.podcatcher.fm</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hint in" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg>Tap the card to flip it</div>
+
+  <div class="name in" style="--i:2">
+    <h1>Wesley Brown</h1>
+    <p>Founder &amp; CEO of Podcatcher. <em>Podcast engineer.</em></p>
+  </div>
+
+  <a class="save in" style="--i:3" href="/wesley-brown.vcf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>Save my contact</a>
+
+  <div class="trio in" style="--i:4">
+    <a class="tile" href="tel:+17372282930"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h2.8l1.5 3.8-1.9 1.2a10 10 0 0 0 5.6 5.6l1.2-1.9 3.8 1.5v2.8a1.7 1.7 0 0 1-1.7 1.7A14.6 14.6 0 0 1 4.8 6.2a1.7 1.7 0 0 1 1.7-1.7z"/></svg>Call</a>
+    <a class="tile" href="sms:+17372282930"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 19.5l1-3.9a8 8 0 1 1 15-4.1z"/></svg>Text</a>
+    <a class="tile" href="mailto:wes@podcatcher.fm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg>Email</a>
+  </div>
+
+  <div class="line in" style="--i:5">
+    <video src="/a/line.mp4" poster="/a/line.jpg" autoplay muted loop playsinline aria-label="A baboon on a flip phone"></video>
+    <div class="txt">
+      <h2>Hit my line.</h2>
+      <span class="num">737-228-2930</span>
+      <a href="sms:+17372282930"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 19.5l1-3.9a8 8 0 1 1 15-4.1z"/></svg>Text me</a>
+    </div>
+  </div>
+
+  <a class="feature in" style="--i:6" href="https://podcatcher.fm/#try">
+    <span class="tag">Podcatcher</span>
+    <h3>Paste your podcast. Watch it go vertical.</h3>
+    <p>The video-first podcast tool I'm building. Try it with your own show.</p>
+    <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+  </a>
+
+  <section class="group in" style="--i:7">
+    <h4>Find me</h4>
+    <div class="list" id="links"></div>
+  </section>
+
+  <footer class="foot in" style="--i:8">
+    <button class="share" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>Share this card</button>
+    <a class="mark" href="https://podcatcher.fm"><img src="/a/logo.png" alt="Podcatcher"></a>
+    <small>links.podcatcher.fm</small>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const LINKS = [
+    ["web", "Podcatcher", "podcatcher.fm", "https://podcatcher.fm"],
+    ["linkedin", "LinkedIn", "Wesley Brown", "https://www.linkedin.com/in/wesley-brown-a55a5b1a9/"],
+    ["instagram", "Instagram", "@podcatcher.fm", "https://www.instagram.com/podcatcher.fm/"],
+    ["tiktok", "TikTok", "@podcatcher.fm", "https://www.tiktok.com/@podcatcher.fm"],
+    ["youtube", "YouTube", "@podcatcher", "https://www.youtube.com/@podcatcher"],
+    ["facebook", "Facebook", "Podcatcher", "https://www.facebook.com/people/Podcatcher/61577664298441/"],
+  ];
+  const chev = '<svg class="c" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6.5 6.5l-5 5"/></svg>';
+  document.getElementById("links").innerHTML = LINKS.map(([k, t, h, u]) => {
+    const ico = k === "web" ? '<img src="/a/logo.png" alt="" style="object-fit:contain;background:#141217;padding:6px 3px;border-radius:50%">'
+              : `<img src="/a/pc-${k}-brand.png" alt=""${k === "tiktok" ? ' class="tt"' : ""}>`;
+    return `<a class="row" href="${u}" target="_blank" rel="noopener">${ico}<span class="b"><span class="t">${t}</span><span class="h">${h}</span>${chev}</span></a>`;
+  }).join("");
+
+  // the card: drag to tilt it under your thumb, tap to flip it to the QR side
+  const stage = document.getElementById("stage"), card = document.getElementById("card");
+  let down = null, moved = false;
+  const tilt = (x, y) => {
+    const r = card.getBoundingClientRect(), px = Math.min(1, Math.max(0, (x - r.left) / r.width)), py = Math.min(1, Math.max(0, (y - r.top) / r.height));
+    card.style.setProperty("--ry", ((px - .5) * 26).toFixed(2) + "deg");
+    card.style.setProperty("--rx", ((.5 - py) * 18).toFixed(2) + "deg");
+    card.style.setProperty("--mx", px.toFixed(3)); card.style.setProperty("--my", py.toFixed(3));
+  };
+  const rest = () => { stage.classList.remove("held"); ["--rx", "--ry"].forEach((p) => card.style.setProperty(p, "0deg")); card.style.setProperty("--mx", .5); card.style.setProperty("--my", .5); };
+  card.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; moved = false; stage.classList.add("held"); tilt(e.clientX, e.clientY); });
+  addEventListener("pointermove", (e) => {
+    if (down) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) moved = true; tilt(e.clientX, e.clientY); }
+    else if (e.pointerType === "mouse" && e.target.closest && e.target.closest("#card")) { stage.classList.add("held"); tilt(e.clientX, e.clientY); }
+  });
+  addEventListener("pointerup", () => { if (down) { down = null; rest(); } });
+  addEventListener("pointercancel", () => { down = null; rest(); });
+  card.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !down) rest(); });
+  card.addEventListener("click", () => { if (!moved) { card.classList.toggle("flipped"); navigator.vibrate && navigator.vibrate(8); } });
+  card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.classList.toggle("flipped"); } });
+  // phones that report motion without asking (Android): the foil follows the phone itself
+  addEventListener("deviceorientation", (e) => {
+    if (down || e.gamma == null) return;
+    const gx = Math.max(-20, Math.min(20, e.gamma)) / 40 + .5, gy = Math.max(-20, Math.min(20, (e.beta || 45) - 45)) / 40 + .5;
+    card.style.setProperty("--mx", gx.toFixed(3)); card.style.setProperty("--my", gy.toFixed(3));
+  });
+
+  // share: the phone's own share sheet, or copy the link
+  const toast = document.getElementById("toast"); let tt;
+  const say = (t) => { toast.textContent = t; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 2200); };
+  document.getElementById("share").addEventListener("click", async () => {
+    const data = { title: "Wesley Brown · Podcatcher", text: "Wesley Brown, founder of Podcatcher", url: "https://links.podcatcher.fm" };
+    if (navigator.share) { try { await navigator.share(data); } catch (_) {} return; }
+    try { await navigator.clipboard.writeText(data.url); say("Link copied"); } catch (_) { say("links.podcatcher.fm"); }
+  });
+})();
+</script>
+</body>
+</html>
